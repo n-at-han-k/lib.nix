@@ -97,7 +97,7 @@ in
     };
 
     src = lib.mkOption {
-      type = lib.types.path;
+      type = lib.types.either lib.types.path lib.types.str;
       description = "Directory tree containing executable subcommands and _* hooks.";
     };
 
