@@ -46,6 +46,22 @@ packages.${system}.myctl = mkDirCli [
 ];
 ```
 
+## Without flakes
+
+```nix
+let
+  lib-nix = fetchTarball "https://github.com/n-at-han-k/lib.nix/archive/main.tar.gz";
+  mkDirCli = import lib-nix { inherit pkgs lib; }; # default.nix
+in
+mkDirCli {
+  name = "myctl";
+  src = ./commands;
+}
+```
+
+(You can also import `mkDirCli.nix` / `dirCliModule.nix` directly.)
+
+
 ## Module options
 
 - `name` - executable name
