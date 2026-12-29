@@ -1,15 +1,28 @@
 {
-  description = "A very basic flake";
+  description = "Build directory-tree CLIs in Nix with lib.evalModules (mkDirCli)";
 
-  inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
-  };
+  outputs = { self }: {
+    lib = {
+      # mkDirCli :: { pkgs, lib ? pkgs.lib } -> (module | [module]) -> derivation
+      #
+      # Example:
+      #   mkDirCli = inputs.lib-nix.lib.mkDirCli { inherit pkgs lib; };
+      #   packages.myctl = mkDirCli { name = "myctl"; src = ./commands; };
+      mkDirCli =
+        { pkgs, lib ? pkgs.lib }:
+        import ./mkDirCli.nix { inherit pkgs lib; };
 
-  outputs = inputs: {
-    packages = builtins.mapAttrs (system: pkgs: {
-      hello = pkgs.hello;
+      # The underlying evalModules module, for advanced composition.
+      dirCliModule = ./dirCliModule.nix;
+    };
 
-      default = inputs.self.packages.${system}.hello;
-    }) inputs.nixpkgs.legacyPackages;
+    # Convenience form:
+    #   packages.myctl = inputs.lib-nix.mkDirCli pkgs { name = "myctl"; src = ./commands; };
+    mkDirCli =
+      pkgs:
+      import ./mkDirCli.nix {
+        inherit pkgs;
+        lib = pkgs.lib;
+      };
   };
 }
