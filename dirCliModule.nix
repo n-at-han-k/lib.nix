@@ -152,7 +152,12 @@ in
       set -- "''${args[@]}"
 
       list_cmds() {
-          ls -1 "$1" | grep -Ev '^_' || true
+          for f in "$1"/*; do
+              [ -e "$f" ] || continue
+              b=$(basename "$f")
+              case "$b" in _*) continue ;; esac
+              echo "$b"
+          done
       }
 
       print_global_help() {
@@ -162,7 +167,7 @@ in
             cat << 'EOF'
             ${globalHelpLines}
             EOF
-          ''}
+          ''}${lib.optionalString (cfg.globalFlags == { }) ":"}
       }
 
       run_init() {
